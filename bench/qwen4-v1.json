@@ -1,0 +1,101 @@
+{
+ "model": "qwen4-35b-a3b",
+ "speed": {
+  "gen_tps": 80.56746193095971,
+  "gen_tokens": 1200,
+  "ttft_short": 0.13082003593444824
+ },
+ "long": {
+  "16k": {
+   "prompt_tokens": 35090,
+   "ttft": 30.276528120040894,
+   "prefill_tps": 1158.983614662638,
+   "gen_tps": 76.98174156272255,
+   "needle_ok": true
+  },
+  "48k": {
+   "prompt_tokens": 0,
+   "ttft": null,
+   "prefill_tps": null,
+   "gen_tps": 0.0,
+   "needle_ok": false
+  }
+ },
+ "quality": [
+  {
+   "task": "aritmética",
+   "ok": true,
+   "completion_tokens": 101,
+   "total": 1.4343700408935547,
+   "gen_tps": 80.7241702006839,
+   "answer": "**322**"
+  },
+  {
+   "task": "lógica",
+   "ok": true,
+   "completion_tokens": 180,
+   "total": 2.4149210453033447,
+   "gen_tps": 80.11525947548535,
+   "answer": "**Ana=gato, Beto=loro, Carla=perro.**\n\nRazonamiento:\n- El loro no es de Carla ni de Ana → **Beto tiene el loro**.\n- Ana no tiene perro, y el loro ya está con Be"
+  },
+  {
+   "task": "conteo",
+   "ok": true,
+   "completion_tokens": 108,
+   "total": 1.4768540859222412,
+   "gen_tps": 80.82463731628953,
+   "answer": "4"
+  },
+  {
+   "task": "fechas",
+   "ok": false,
+   "completion_tokens": 913,
+   "total": 11.545681953430176,
+   "gen_tps": 80.08244456636452,
+   "answer": "Viernes"
+  },
+  {
+   "task": "json",
+   "ok": true,
+   "completion_tokens": 81,
+   "total": 1.168058156967163,
+   "gen_tps": 80.73736272406408,
+   "answer": "{\"nombre\":\"Lucía\",\"edad\":31,\"lenguajes\":[\"Python\",\"JavaScript\",\"Rust\"],\"activo\":true}"
+  },
+  {
+   "task": "código",
+   "ok": true,
+   "completion_tokens": 412,
+   "total": 5.293461084365845,
+   "gen_tps": 80.1520080520601,
+   "answer": "```python\ndef es_balanceado(s):\n    \"\"\"Devuelve True si los paréntesis (), corchetes [] y llaves {} de la cadena s\n    están correctamente balanceados y anidado"
+  },
+  {
+   "task": "instrucciones",
+   "ok": true,
+   "completion_tokens": 866,
+   "total": 10.957812070846558,
+   "gen_tps": 80.11813697040559,
+   "answer": "El mar profundo guarda antiguos secretos salados. Las olas rompen contra las rocas mojadas. La marea sube bajo una luna pálida."
+  },
+  {
+   "task": "traducción+matiz",
+   "ok": true,
+   "completion_tokens": 219,
+   "total": 2.8423519134521484,
+   "gen_tps": 80.8245422939816,
+   "answer": "It's no trouble at all to help you, but watch out with that contract."
+  },
+  {
+   "task": "tool-call",
+   "ok": true,
+   "completion_tokens": 54,
+   "total": 1.0256989002227783,
+   "answer": "{\"name\": \"get_weather\", \"args\": \"{\\\"city\\\":\\\"Valencia\\\",\\\"unit\\\":\\\"celsius\\\"}\"}"
+  }
+ ],
+ "rss_after_gen_gb": 35.267730712890625,
+ "rss_after_long_gb": 36.03453063964844,
+ "quality_score": "8/9",
+ "rss_final_gb": 35.97428894042969
+}

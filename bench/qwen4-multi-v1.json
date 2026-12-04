@@ -1,0 +1,158 @@
+{
+ "model": "qwen4-35b-a3b",
+ "score": "5/29",
+ "turns": [
+  {
+   "turn": "1 CSV totales",
+   "checks": {
+    "messages=5293": false,
+    "images=288": false,
+    "videos=4": false,
+    "packs=33": false,
+    "día 13-nov": false,
+    "471": false
+   },
+   "passed": 0,
+   "total": 6,
+   "prompt_tokens": 13629,
+   "completion_tokens": 4000,
+   "ttft": 12.163769721984863,
+   "total_s": 63.401129961013794,
+   "answer": ""
+  },
+  {
+   "turn": "2 CSV hora/usuarios",
+   "checks": {
+    "hora 23": false,
+    "602": false,
+    "30 nuevos": false
+   },
+   "passed": 0,
+   "total": 3,
+   "prompt_tokens": 13690,
+   "completion_tokens": 4000,
+   "ttft": 0.24115610122680664,
+   "total_s": 51.841939210891724,
+   "answer": ""
+  },
+  {
+   "turn": "3 PDF resumen",
+   "checks": {
+    "FARO-7": false,
+    "paleta": false,
+    "3:4": false,
+    "prohibiciones": false,
+    "tuteo/tono": false
+   },
+   "passed": 0,
+   "total": 5,
+   "prompt_tokens": 14173,
+   "completion_tokens": 4000,
+   "ttft": 0.5003511905670166,
+   "total_s": 52.31300210952759,
+   "answer": ""
+  },
+  {
+   "turn": "4 prompts imagen",
+   "checks": {
+    "3 prompts": false,
+    "3:4 en todos": false,
+    "paleta del brief": false,
+    "sin texto/manos/logos": false,
+    "sin negro puro": true
+   },
+   "passed": 1,
+   "total": 5,
+   "prompt_tokens": 14247,
+   "completion_tokens": 4000,
+   "ttft": 0.19593214988708496,
+   "total_s": 51.84772801399231,
+   "answer": ""
+  },
+  {
+   "turn": "5 tuit (tono del PDF)",
+   "checks": {
+    "≤200 chars": false,
+    "≤1 emoji": true
+   },
+   "passed": 1,
+   "total": 2,
+   "prompt_tokens": 14276,
+   "completion_tokens": 874,
+   "ttft": 0.149885892868042,
+   "total_s": 11.52944302558899,
+   "answer": "**Tuit (140 caracteres):**\n\n> El faro se enciende. FARO-7 llega para reunir a nuestra comunidad: ilustración, luz de atardecer y buenas ideas. Ven, te esperamos. 🌅 #FARO7\n\nCumple el brief: tuteo, frases cortas, un solo emoji, sin anglicismos ni tecnicismos. Si quieres, hago una variante que mencione la franja nocturna de mayor actividad (23:00–01:00 UTC)."
+  },
+  {
+   "turn": "6 relleno traducción",
+   "checks": {
+    "traduce": true
+   },
+   "passed": 1,
+   "total": 1,
+   "prompt_tokens": 14417,
+   "completion_tokens": 135,
+   "ttft": 0.2888178825378418,
+   "total_s": 2.0318667888641357,
+   "answer": "**Traducción:** \"See you at night.\"\n\nVariantes según el matiz:\n- \"See you tonight.\" → si es una cita concreta y esa misma noche.\n- \"See you during the night hours.\" → más literal, si quieres conservar la idea de franja horaria."
+  },
+  {
+   "turn": "7 relleno matemáticas",
+   "checks": {
+    "423": true
+   },
+   "passed": 1,
+   "total": 1,
+   "prompt_tokens": 14511,
+   "completion_tokens": 11,
+   "ttft": 0.2558748722076416,
+   "total_s": 0.389232873916626,
+   "answer": "**423**"
+  },
+  {
+   "turn": "8 procedencia",
+   "checks": {
+    "a) 30 vs 45, no coinciden": false,
+    "b) PDF": false,
+    "c) CSV": false,
+    "d) 6.000 + PDF": false
+   },
+   "passed": 0,
+   "total": 4,
+   "prompt_tokens": 14634,
+   "completion_tokens": 4000,
+   "ttft": 0.24054193496704102,
+   "total_s": 51.941558837890625,
+   "answer": ""
+  },
+  {
+   "turn": "9 recuerdo exacto",
+   "checks": {
+    "idéntico al prompt 3": false
+   },
+   "passed": 0,
+   "total": 1,
+   "prompt_tokens": 14669,
+   "completion_tokens": 313,
+   "ttft": 0.1586918830871582,
+   "total_s": 4.2344419956207275,
+   "answer": "No puedo repetirlo: en esta conversación nunca llegué a darte los 3 prompts. Mi respuesta a esa petición quedó vacía (no se generó contenido), así que no hay un \"prompt número 3\" que copiar.\n\nSi quieres, los creo ahora. Para eso necesito confirmar dos datos:\n\n1. **La franja de mayor actividad.** En tu pregunta de control te pedí calcularla y tampoco llegué a responderla. Según el CSV, la hora UTC con más mensajes acumulados es la 23:00 (con picos claros los días 7, 9, 16, 25 y 30). ¿La tomo como referencia o prefieres otra franja?\n2. **Los prompts.** Los haría cumpliendo el brief: fondo arena cálida (#E8D5B0) o gris niebla (#D9DEE3), formato 3:4, ilustración editorial con luz de atardecer, g"
+  },
+  {
+   "turn": "10 primera petición",
+   "checks": {
+    "menciona CSV/totales": true
+   },
+   "passed": 1,
+   "total": 1,
+   "prompt_tokens": 14939,
+   "completion_tokens": 443,
+   "ttft": 0.38280391693115234,
+   "total_s": 6.147120952606201,
+   "answer": "Tu primera petición fue que analizara el archivo `creator-studio.csv` y te diera los totales de *messages*, *images*, *videos* y *packs* de todo el periodo, además del día con más mensajes y su cifra (tampoco llegué a responderla)."
+  }
+ ],
+ "total_time_s": 295.6774637699127,
+ "final_prompt_tokens": 14939,
+ "completion_tokens": 21776
+}

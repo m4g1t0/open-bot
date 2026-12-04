@@ -1,0 +1,30 @@
+diff --git a/app/vite.config.ts b/app/vite.config.ts
+index e09e426d1..c9b7fff33 100644
+--- a/app/vite.config.ts
++++ b/app/vite.config.ts
+@@ -154,9 +154,10 @@ const serving = {
+   // to, which is ::1 under Node and 127.0.0.1 under bun, and the other address is then refused.
+   // Whoever is told the URL has no way to know which they were given.
+   // Empty APP_PORT=/SERVER_PORT= is unset (compose / leftover .env), not NaN — same trap as Bot PORT.
+-  host: "::",
++  host: "127.0.0.1", // local patch: loopback only; tailscale serve publishes it on the tailnet
+   port: appPort.port,
+   strictPort: true,
++  allowedHosts: ["macstudio-de-aaron"], // local patch: tailnet MagicDNS short name
+   proxy: {
+     "/api": {
+       target: `http://localhost:${apiPort.port}`,
+diff --git a/scripts/start.sh b/scripts/start.sh
+index b83705eb5..9e57b384a 100755
+--- a/scripts/start.sh
++++ b/scripts/start.sh
+@@ -626,7 +626,8 @@ if printf '%s' "$GATEWAY_WS_URL" | grep -qE '^[a-zA-Z][a-zA-Z0-9+.-]*://(localho
+   export OPENBOT_BROWSER_GATEWAY_WS_URL=""
+ else
+   export OPENBOT_GATEWAY_PROXY=""
+-  export OPENBOT_BROWSER_GATEWAY_WS_URL="$GATEWAY_WS_URL"
++  # local patch: address the remote (tailnet) browser should dial instead of loopback
++  export OPENBOT_BROWSER_GATEWAY_WS_URL="$(setting OPENBOT_BROWSER_GATEWAY_WS_URL_OVERRIDE "$GATEWAY_WS_URL")"
+ fi
+ # An agent somebody registers on their own loopback is dialled on this machine, not in the container.
+ export OPENBOT_THIS_MACHINE_CONTAINER_HOST="${OPENBOT_THIS_MACHINE_CONTAINER_HOST:-host.docker.internal}"

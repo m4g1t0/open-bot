@@ -1,0 +1,11 @@
+# Clon del upstream (CopilotKit/OpenBot): se recrea con "git clone" + patches/
+repo/
+# Logs y temporales
+*.log
+dl/
+.DS_Store
+# Secretos y datos personales: nunca al repositorio
+.env
+ACCESO-IPHONE.url.txt
+bench/creator-studio.csv
+bench/brief.pdf

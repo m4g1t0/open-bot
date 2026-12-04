@@ -1,0 +1,101 @@
+{
+ "model": "qwen36",
+ "speed": {
+  "gen_tps": 92.58403997664868,
+  "gen_tokens": 942,
+  "ttft_short": 0.2639601230621338
+ },
+ "long": {
+  "35k": {
+   "prompt_tokens": 35059,
+   "ttft": 31.747520208358765,
+   "prefill_tps": 1104.306722852935,
+   "gen_tps": 47.694987337166026,
+   "needle_ok": true
+  },
+  "55k": {
+   "prompt_tokens": 54531,
+   "ttft": 59.46178412437439,
+   "prefill_tps": 917.0764181232635,
+   "gen_tps": 69.57903916884693,
+   "needle_ok": true
+  }
+ },
+ "quality": [
+  {
+   "task": "aritmética",
+   "ok": true,
+   "completion_tokens": 4,
+   "total": 0.23446297645568848,
+   "gen_tps": 115.57660804210498,
+   "answer": "322"
+  },
+  {
+   "task": "lógica",
+   "ok": true,
+   "completion_tokens": 226,
+   "total": 2.620966911315918,
+   "gen_tps": 90.8391932085125,
+   "answer": "Para resolver este acertijo, analicemos las pistas paso a paso:\n\n1.  **El loro:** La pista dice \"Quien tiene el loro no es Carla ni Ana\". Como solo hay tres per"
+  },
+  {
+   "task": "conteo",
+   "ok": false,
+   "completion_tokens": 2,
+   "total": 0.12072587013244629,
+   "gen_tps": 167.0272186050216,
+   "answer": "3"
+  },
+  {
+   "task": "fechas",
+   "ok": false,
+   "completion_tokens": 3,
+   "total": 0.13826394081115723,
+   "gen_tps": 129.94311915236383,
+   "answer": "sábado"
+  },
+  {
+   "task": "json",
+   "ok": true,
+   "completion_tokens": 34,
+   "total": 0.4863882064819336,
+   "gen_tps": 93.24332156401204,
+   "answer": "{\"nombre\": \"Lucía\", \"edad\": 31, \"lenguajes\": [\"Python\", \"JavaScript\", \"Java\"], \"activo\": true}"
+  },
+  {
+   "task": "código",
+   "ok": true,
+   "completion_tokens": 97,
+   "total": 1.1886320114135742,
+   "gen_tps": 91.1698763994612,
+   "answer": "```python\ndef es_balanceado(s):\n    stack = []\n    mapping = {')': '(', ']': '[', '}': '{'}\n    \n    for char in s:\n        if char in mapping.values():\n       "
+  },
+  {
+   "task": "instrucciones",
+   "ok": false,
+   "completion_tokens": 33,
+   "total": 0.47504305839538574,
+   "gen_tps": 92.4074466984234,
+   "answer": "El agua azul brilla bajo el sol.\nLas olas rompen suavemente contra la arena.\nLos peces nadan libres en las profundidades."
+  },
+  {
+   "task": "traducción+matiz",
+   "ok": true,
+   "completion_tokens": 19,
+   "total": 0.3182809352874756,
+   "gen_tps": 93.89443620999648,
+   "answer": "It doesn't cost me anything to help you, but keep an eye on that contract."
+  },
+  {
+   "task": "tool-call",
+   "ok": true,
+   "completion_tokens": 40,
+   "total": 0.7939558029174805,
+   "answer": "{\"name\": \"get_weather\", \"args\": \"{\\\"city\\\":\\\"Valencia\\\",\\\"unit\\\":\\\"celsius\\\"}\"}"
+  }
+ ],
+ "rss_after_gen_gb": 31.33489990234375,
+ "rss_after_long_gb": 32.52922058105469,
+ "quality_score": "6/9",
+ "rss_final_gb": 34.75337219238281
+}
