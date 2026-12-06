@@ -47,6 +47,15 @@ else
   ok "Enrutador en marcha en :1235"
 fi
 
+echo "== 4b/6 Pasarela de acceso por Funnel (Google)"
+if pgrep -f "funnel-gate.ts" >/dev/null; then
+  ok "Pasarela ya en marcha"
+else
+  ( cd "$HERE" && PATH="$HOME/.bun/bin:$PATH" nohup bun funnel-gate.ts >>"$HERE/funnel-gate.log" 2>&1 </dev/null & )
+  wait_for "pasarela (:8810)" 15 curl -s -m3 http://127.0.0.1:8810/healthz -H "Host: 127.0.0.1:8810"
+  ok "Pasarela en marcha en :8810 (el Funnel solo funciona si lo activas con tailscale funnel)"
+fi
+
 echo "== 5/6 OpenBot (servidor, bots y app)"
 ( cd "$REPO" && bash scripts/start.sh ) >"$HERE/openbot-start.log" 2>&1 </dev/null \
   || { tail -15 "$HERE/openbot-start.log"; die "scripts/start.sh falló (log completo: $HERE/openbot-start.log)"; }

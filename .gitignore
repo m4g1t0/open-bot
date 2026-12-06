@@ -9,3 +9,9 @@ dl/
 ACCESO-IPHONE.url.txt
 bench/creator-studio.csv
 bench/brief.pdf
+# Datos financieros personales: nunca al repositorio
+presupuesto/
+backups/
+.funnel-gate.key
+funnel-gate.log
+mlx-test/
