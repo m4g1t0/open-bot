@@ -30,6 +30,8 @@ const LOCAL_ORIGIN = `http://${LOCAL_HOST}`;
 const REDIRECT_URI = `${PUBLIC}/auth/google/callback`;
 const SESSION_COOKIE = "__Host-openbot_gate";
 const STATE_COOKIE = "__Host-openbot_gate_state";
+const PURGE_COOKIE = "__Host-openbot_purge";
+const PURGE_VERSION = "1";
 const SESSION_SECONDS = 12 * 3600;
 
 // Clave de firma propia (no la de aaron-ai), persistente para que las sesiones sobrevivan a un reinicio.
@@ -158,7 +160,7 @@ function upstreamHeaders(req: Request): Headers {
   if (req.headers.has("origin")) h.set("origin", LOCAL_ORIGIN);
   if (req.headers.has("referer")) h.set("referer", LOCAL_ORIGIN + "/");
   const rest = Object.entries(cookies(req))
-    .filter(([k]) => k !== SESSION_COOKIE && k !== STATE_COOKIE && k !== "openbot_install")
+    .filter(([k]) => k !== SESSION_COOKIE && k !== STATE_COOKIE && k !== PURGE_COOKIE && k !== "openbot_install")
     .map(([k, v]) => `${k}=${v}`);
   rest.push(`openbot_install=${INSTALL_TOKEN}`);
   h.set("cookie", rest.join("; "));
@@ -193,10 +195,16 @@ async function proxy(req: Request, url: URL): Promise<Response> {
     // La app abre sus sockets directo al puerto de la API; por el Funnel solo existe este origen.
     const html = (await up.text()).replace(/window\.__OPENBOT_WS_PORT__=("\d+")/, `window.__OPENBOT_WS_PORT__="${PUBLIC_PORT}"`);
     headers.set("cache-control", "no-store");
+    // Una sola vez por navegador: vacía la caché HTTP del origen (había respuestas guardadas con la URL de socket antigua).
+    if (cookies(req)[PURGE_COOKIE] !== PURGE_VERSION) {
+      headers.set("clear-site-data", '"cache"');
+      headers.append("set-cookie", setCookie(PURGE_COOKIE, PURGE_VERSION, 365 * 24 * 3600));
+    }
     return new Response(html, { status: up.status, headers });
   }
-  if (url.pathname === "/api/copilotkit/info" && ct.includes("json")) {
-    // OpenBot anuncia el socket de Intelligence con la URL interna (ws://<host>:3010); por el Funnel debe ser wss + este origen.
+  if (url.pathname.startsWith("/api/")) headers.set("cache-control", "no-store");
+  if (url.pathname.startsWith("/api/copilotkit") && ct.includes("json")) {
+    // OpenBot anuncia el socket de Intelligence con la URL interna (ws://<host>:3010) en /info y en la respuesta de cada run/connect (realtime.clientUrl); por el Funnel debe ser wss + este origen.
     const body = (await up.text()).replace(/ws:\/\/[^"/]+(\/api\/intelligence\/)/g, `wss://${PUBLIC_HOST}$1`);
     headers.set("cache-control", "no-store");
     return new Response(body, { status: up.status, headers });
