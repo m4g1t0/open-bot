@@ -18,6 +18,47 @@ const PORT = Number(process.env.MODEL_ROUTER_PORT ?? 1235);
 // Solo los modelos baratos que el usuario ya tenía permitidos en el Token Plan.
 const CLOUD_MODELS = ["qwen3.8-flash", "qwen3.6-flash", "deepseek-v4.1-flash", "deepseek-v4-flash"];
 
+// LM Studio solo lista en /v1/models los modelos *cargados*; con carga JIT hay que ofrecer también los descargados.
+const LMS = `${process.env.HOME}/.lmstudio/bin/lms`;
+// Alias del .env (identificadores usados al cargar a mano) -> clave del modelo en LM Studio.
+const ALIASES: Record<string, string> = {
+  "qwen4-abl-gguf": "qwen4-35b-a3b-abliterated",
+};
+// Modelos que no quiero ver en la lista.
+const HIDDEN = new Set(["qwen4-35b-a3b-abliterated-mlx-34gb"]);
+// Contexto con el que se cargan (los prompts de OpenBot rondan los 65k tokens; el JIT por defecto usa 8192).
+const CONTEXT = Number(process.env.MODEL_CONTEXT ?? 131072);
+let loading: Promise<void> = Promise.resolve();
+async function run(args: string[]): Promise<string> {
+  return new Response(Bun.spawn([LMS, ...args], { stdout: "pipe", stderr: "pipe" }).stdout).text();
+}
+// Carga el modelo con el contexto grande si no está ya cargado (serializado para no cargar dos veces).
+function ensureLoaded(key: string): Promise<void> {
+  loading = loading.then(async () => {
+    try {
+      const ps = JSON.parse(await run(["ps", "--json"])) as { identifier: string; modelKey: string }[];
+      if (ps.some((m) => m.identifier === key || m.modelKey === key)) return;
+      console.log(`[load] ${key} ctx=${CONTEXT}`);
+      await run(["load", key, "--context-length", String(CONTEXT), "--identifier", key, "-y"]);
+    } catch (e) {
+      console.log(`[load] error ${key}: ${e}`);
+    }
+  });
+  return loading;
+}
+let downloaded: { at: number; ids: string[] } = { at: 0, ids: [] };
+async function downloadedModels(): Promise<string[]> {
+  if (Date.now() - downloaded.at < 60_000) return downloaded.ids;
+  try {
+    const out = await new Response(Bun.spawn([LMS, "ls", "--json"], { stdout: "pipe", stderr: "ignore" }).stdout).text();
+    const ids = (JSON.parse(out) as { modelKey: string; type: string }[]).filter((m) => m.type === "llm" && !HIDDEN.has(m.modelKey)).map((m) => m.modelKey);
+    downloaded = { at: Date.now(), ids };
+  } catch {
+    downloaded.at = Date.now();
+  }
+  return downloaded.ids;
+}
+
 if (!CLOUD_BASE || !CLOUD_KEY) throw new Error("Faltan QWEN_TOKEN_PLAN_* en repo/.env");
 
 const json = (body: unknown, status = 200) =>
@@ -34,6 +75,9 @@ Bun.serve({
       try {
         local = ((await (await fetch(`${LOCAL_BASE}/models`)).json()) as { data: unknown[] }).data;
       } catch {}
+      local = (local as { id: string }[]).filter((m) => !HIDDEN.has(m.id) && !m.id.includes("embed"));
+      const have = new Set((local as { id: string }[]).map((m) => m.id));
+      for (const id of await downloadedModels()) if (!have.has(id)) local.push({ id, object: "model", owned_by: "lmstudio" });
       const cloud = CLOUD_MODELS.map((id) => ({ id, object: "model", owned_by: "qwen-token-plan" }));
       return json({ object: "list", data: [...local, ...cloud] });
     }
@@ -52,12 +96,15 @@ Bun.serve({
     } catch {}
     if (!CLOUD_MODELS.includes(model) && raw && process.env.ROUTER_DUMP) await Bun.write(process.env.ROUTER_DUMP, raw);
     const cloud = CLOUD_MODELS.includes(model);
+    let body = raw;
+    if (!cloud && model in ALIASES && raw) body = raw.replace(JSON.stringify(model), JSON.stringify(ALIASES[model]));
+    if (!cloud && model && path === "/chat/completions") await ensureLoaded(ALIASES[model] ?? model);
     const headers = new Headers({ "content-type": req.headers.get("content-type") ?? "application/json" });
     if (cloud) headers.set("authorization", `Bearer ${CLOUD_KEY}`);
     const upstream = await fetch(`${cloud ? CLOUD_BASE : LOCAL_BASE}${path}`, {
       method: req.method,
       headers,
-      body: raw,
+      body,
       signal: req.signal, // si el cliente se va (Stop/recarga), cancela también aguas arriba
     }).catch((e) => json({ error: { message: `upstream: ${e.message}` } }, 502));
     return upstream;
