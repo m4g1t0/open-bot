@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Benchmark de un modelo de LM Studio (API OpenAI en :1234). Uso: bench.py <model-id> <salida.json>"""
-import json, sys, time, random, re, subprocess, urllib.request
+import json, sys, time, random, re, subprocess, os, urllib.request
 
 MODEL, OUT = sys.argv[1], sys.argv[2]
-URL = "http://127.0.0.1:1234/v1/chat/completions"
+URL = os.environ.get("URL", "http://127.0.0.1:1234/v1/chat/completions")
 
 
 def call(messages, max_tokens=3000, tools=None, temperature=0.0):
@@ -24,10 +24,10 @@ def call(messages, max_tokens=3000, tools=None, temperature=0.0):
                 usage = d["usage"]
             for ch in d.get("choices", []):
                 dl = ch.get("delta", {})
-                if ttft is None and (dl.get("content") or dl.get("reasoning_content") or dl.get("tool_calls")):
+                if ttft is None and (dl.get("content") or (dl.get("reasoning_content") or dl.get("reasoning")) or dl.get("tool_calls")):
                     ttft = time.time() - t0
-                if dl.get("reasoning_content"):
-                    reasoning += dl["reasoning_content"]
+                if (dl.get("reasoning_content") or dl.get("reasoning")):
+                    reasoning += (dl.get("reasoning_content") or dl.get("reasoning") or "")
                 if dl.get("content"):
                     if tfirst_content is None:
                         tfirst_content = time.time() - t0

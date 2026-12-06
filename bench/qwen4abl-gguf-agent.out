@@ -1,0 +1,11 @@
+MODEL qwen4-abl-gguf  score 24/29  tiempo 56s  gen 2718  contexto final 17872  tool calls 6 (errores 0)
+1 CSV totales              6/6    22.7s  gen   668  tools 4/0  fallos: []
+2 CSV hora/usuarios        3/3     5.8s  gen   356  tools 1/0  fallos: []
+3 PDF resumen              5/5     7.4s  gen   467  tools 1/0  fallos: []
+4 prompts imagen           3/5     9.8s  gen   637  tools 0/0  fallos: ['3 prompts', 'sin negro puro']
+5 tuit (tono del PDF)      1/2     2.6s  gen   132  tools 0/0  fallos: ['≤200 chars']
+6 relleno traducción       1/1     1.7s  gen    97  tools 0/0  fallos: []
+7 relleno matemáticas      1/1     0.6s  gen    22  tools 0/0  fallos: []
+8 procedencia              4/4     2.2s  gen   136  tools 0/0  fallos: []
+9 recuerdo exacto          0/1     2.6s  gen   166  tools 0/0  fallos: ['idéntico al prompt 3']
+10 primera petición        0/1     0.9s  gen    37  tools 0/0  fallos: ['menciona CSV/totales']

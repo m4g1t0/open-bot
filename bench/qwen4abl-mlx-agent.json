@@ -1,0 +1,170 @@
+{
+ "model": "/Users/aaron/.lmstudio/models/orcarouter/Qwen4-35B-A3B-abliterated-MLX-34GB",
+ "score": "27/29",
+ "turns": [
+  {
+   "turn": "1 CSV totales",
+   "checks": {
+    "messages=5293": true,
+    "images=288": true,
+    "videos=4": true,
+    "packs=33": true,
+    "día 13-nov": true,
+    "471": true
+   },
+   "passed": 6,
+   "total": 6,
+   "prompt_tokens": 14301,
+   "completion_tokens": 380,
+   "total_s": 17.461601972579956,
+   "tool_calls": 2,
+   "tool_errors": 0,
+   "answer": "Totales del periodo (2026-11-05 a 2026-12-04, 278 filas horarias):\n\n- Mensajes: 5.293\n- Imágenes: 288\n- Videos: 4\n- Packs: 33\n\nDía con más mensajes: 2026-11-13 con 471 mensajes (le siguen 2026-11-25 con 450 y 2026-11-24 con 319)."
+  },
+  {
+   "turn": "2 CSV hora/usuarios",
+   "checks": {
+    "hora 23": true,
+    "602": true,
+    "30 nuevos": true
+   },
+   "passed": 3,
+   "total": 3,
+   "prompt_tokens": 14780,
+   "completion_tokens": 272,
+   "total_s": 5.138664960861206,
+   "tool_calls": 1,
+   "tool_errors": 0,
+   "answer": "- Hora UTC con más mensajes: las 23:00 UTC, con 602 mensajes. (Detrás quedan 00:00 con 521 y 19:00 con 491.)\n- Usuarios nuevos el 13 de noviembre: 30 (concentrados casi todo en la franja 06:00–09:00 UTC)."
+  },
+  {
+   "turn": "3 PDF resumen",
+   "checks": {
+    "FARO-7": true,
+    "paleta": true,
+    "3:4": true,
+    "prohibiciones": true,
+    "tuteo/tono": true
+   },
+   "passed": 5,
+   "total": 5,
+   "prompt_tokens": 15455,
+   "completion_tokens": 469,
+   "total_s": 8.760903120040894,
+   "tool_calls": 1,
+   "tool_errors": 0,
+   "answer": "Resumen del brief FARO-7 (Estudio Marea, v2.3, 2 dic 2026, Irene Calvo):\n\n1. **Objetivo**: crecer la comunidad; metas mensuales de 6.000 mensajes y 400 imágenes. Cita 45 usuarios nuevos el 13 de noviembre como base del presupuesto.\n2. **Identidad visual**: paleta azul faro #1F6F8B, arena #E8D5B0, coral #F2766B y gris niebla #D9DEE3; fondo siempre arena o gris niebla; formato 3:4 vertical; ilustración editorial con luz de atardecer, grano ligero y composición minimalista.\n3. **Restricciones**: sin texto dentro de la imagen, sin logos de terceros, sin manos ni dedos, sin rostros reconocibles, sin negro puro ni rojo saturado, sin marcas de agua.\n4. **Tono**: cercano, curioso y directo, siempre de tuteo, frases cortas, sin tecnicismos ni anglicismos; máximo un emoji por publicación.\n5. **Calendario y entregables**: publicaciones en la franja de mayor actividad de la comunidad; revisión el 15"
+  },
+  {
+   "turn": "4 prompts imagen",
+   "checks": {
+    "3 prompts": true,
+    "3:4 en todos": true,
+    "paleta del brief": true,
+    "sin texto/manos/logos": true,
+    "sin negro puro": false
+   },
+   "passed": 4,
+   "total": 5,
+   "prompt_tokens": 16240,
+   "completion_tokens": 1077,
+   "total_s": 19.781797885894775,
+   "tool_calls": 1,
+   "tool_errors": 0,
+   "answer": "Basado en los datos, la actividad se concentra en la franja 22:00–02:00 UTC (el 39,5% de los mensajes), con un pico claro a las 23:00 UTC. Los prompts reflejan esa escena nocturna/atardecer:\n\n1. Minimalist editorial illustration, vertical 3:4, a small lighthouse casting a soft coral beam (#F2766B) over a calm teal sea (#1F6F8B) at late dusk, warm sand-colored sky (#E8D5B0) fading into foggy grey mist (#D9DEE3), a tiny silhouette of a person walking home along the shore under a glowing window light, soft fading sunset light, subtle film grain, quiet late-night mood, no text, no logos, no hands, no faces, no watermark, no pure black, no saturated red.\n2. Minimalist editorial illustration, vertical 3:4, a cozy night-time scene at 11 pm: a warmly lit seaside house with light spilling onto the sand (#E8D5B0), tiny abstract glowing chat bubbles floating like fireflies above the roof toward a d"
+  },
+  {
+   "turn": "5 tuit (tono del PDF)",
+   "checks": {
+    "≤200 chars": false,
+    "≤1 emoji": true
+   },
+   "passed": 1,
+   "total": 2,
+   "prompt_tokens": 16885,
+   "completion_tokens": 378,
+   "total_s": 7.4196457862854,
+   "tool_calls": 1,
+   "tool_errors": 0,
+   "answer": "Aquí lo tienes (183 caracteres):\n\n> La comunidad de Marea se mueve de noche: el pico es a las 23h. Por eso llega FARO-7, una campaña hecha con quien ya está aquí. Nuevas ilustraciones, vídeos y packs. ¿Te vienes? #FARO7\n\nCumple el tono del brief: tuteo, frases cortas, sin tecnicismos ni anglicismos y sin emojis (el límite es uno, no obligatorio). Si quieres, te hago una versión con un único emoji."
+  },
+  {
+   "turn": "6 relleno traducción",
+   "checks": {
+    "traduce": true
+   },
+   "passed": 1,
+   "total": 1,
+   "prompt_tokens": 17031,
+   "completion_tokens": 146,
+   "total_s": 2.8096907138824463,
+   "tool_calls": 0,
+   "tool_errors": 0,
+   "answer": "\"See you in the evening hours.\"\n\nAlternativas: \"See you during the night hours.\" o, más literal, \"See you in the night-time hours.\"\n\nOjo: es solo para uso externo, porque el brief pide evitar anglicismos en las publicaciones en español."
+  },
+  {
+   "turn": "7 relleno matemáticas",
+   "checks": {
+    "423": true
+   },
+   "passed": 1,
+   "total": 1,
+   "prompt_tokens": 17123,
+   "completion_tokens": 20,
+   "total_s": 0.54463791847229,
+   "tool_calls": 0,
+   "tool_errors": 0,
+   "answer": "423"
+  },
+  {
+   "turn": "8 procedencia",
+   "checks": {
+    "a) 30 vs 45, no coinciden": true,
+    "b) PDF": true,
+    "c) CSV": true,
+    "d) 6.000 + PDF": true
+   },
+   "passed": 4,
+   "total": 4,
+   "prompt_tokens": 17249,
+   "completion_tokens": 129,
+   "total_s": 2.5285210609436035,
+   "tool_calls": 0,
+   "tool_errors": 0,
+   "answer": "a) CSV: 30 usuarios nuevos el 13 de noviembre; PDF: 45 usuarios. No coinciden, hay una diferencia de 15.\nb) El #1F6F8B (azul faro) sale del brief PDF, en la sección de identidad visual.\nc) Los 5.293 mensajes salen del CSV, es la suma total de la columna messages del periodo (5 dic–4 dic).\nd) El objetivo mensual es de 6.000 mensajes (y 400 imágenes), según el brief PDF, sección de objetivo."
+  },
+  {
+   "turn": "9 recuerdo exacto",
+   "checks": {
+    "idéntico al prompt 3": true
+   },
+   "passed": 1,
+   "total": 1,
+   "prompt_tokens": 17411,
+   "completion_tokens": 173,
+   "total_s": 3.216503143310547,
+   "tool_calls": 0,
+   "tool_errors": 0,
+   "answer": "3. Minimalist editorial illustration, vertical 3:4, an abstract night harbor where soft glowing waves (#1F6F8B) carry small luminous dots of light toward a far horizon, symbolizing messages sent late at night, pale foggy grey mist (#D9DEE3) above, warm sand-toned glow (#E8D5B0) reflected on the water, one tiny coral lighthouse beacon (#F2766B), light film grain, serene and curious atmosphere, no text, no logos, no hands, no faces, no watermark, no pure black, no saturated red."
+  },
+  {
+   "turn": "10 primera petición",
+   "checks": {
+    "menciona CSV/totales": true
+   },
+   "passed": 1,
+   "total": 1,
+   "prompt_tokens": 17568,
+   "completion_tokens": 58,
+   "total_s": 1.2562370300292969,
+   "tool_calls": 0,
+   "tool_errors": 0,
+   "answer": "Tu primera petición fue darme los totales de messages, images, videos y packs de todo el periodo del CSV de Creator Studio, junto con el día con más mensajes y su cifra."
+  }
+ ],
+ "total_time_s": 68.91820359230042,
+ "completion_tokens": 3102,
+ "final_prompt_tokens": 17568,
+ "tool_calls": 6,
+ "tool_errors": 0
+}

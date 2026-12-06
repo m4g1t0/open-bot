@@ -1,0 +1,11 @@
+MODEL /Users/aaron/.lmstudio/models/orcarouter/Qwen4-35B-A3B-abliterated-MLX-34GB  score 27/29  tiempo 69s  gen 3102  contexto final 17568  tool calls 6 (errores 0)
+1 CSV totales              6/6    17.5s  gen   380  tools 2/0  fallos: []
+2 CSV hora/usuarios        3/3     5.1s  gen   272  tools 1/0  fallos: []
+3 PDF resumen              5/5     8.8s  gen   469  tools 1/0  fallos: []
+4 prompts imagen           4/5    19.8s  gen  1077  tools 1/0  fallos: ['sin negro puro']
+5 tuit (tono del PDF)      1/2     7.4s  gen   378  tools 1/0  fallos: ['≤200 chars']
+6 relleno traducción       1/1     2.8s  gen   146  tools 0/0  fallos: []
+7 relleno matemáticas      1/1     0.5s  gen    20  tools 0/0  fallos: []
+8 procedencia              4/4     2.5s  gen   129  tools 0/0  fallos: []
+9 recuerdo exacto          1/1     3.2s  gen   173  tools 0/0  fallos: []
+10 primera petición        1/1     1.3s  gen    58  tools 0/0  fallos: []

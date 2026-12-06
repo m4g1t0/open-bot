@@ -3,7 +3,7 @@
 import json, sys, time, re, os, urllib.request
 
 MODEL, OUT = sys.argv[1], sys.argv[2]
-URL = "http://127.0.0.1:1234/v1/chat/completions"
+URL = os.environ.get("URL", "http://127.0.0.1:1234/v1/chat/completions")
 CSV = open("creator-studio.csv").read()
 PDF = open("brief.txt").read()
 

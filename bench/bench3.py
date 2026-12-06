@@ -4,7 +4,7 @@ Uso: bench3.py <model-id> <salida.json>   (muestreo por entorno: TEMP TOP_P TOP_
 import json, sys, time, re, os, subprocess, tempfile, shutil, urllib.request
 
 MODEL, OUT = sys.argv[1], sys.argv[2]
-URL = "http://127.0.0.1:1234/v1/chat/completions"
+URL = os.environ.get("URL", "http://127.0.0.1:1234/v1/chat/completions")
 HERE = os.getcwd()
 WORK = os.path.realpath(tempfile.mkdtemp(prefix="bench3-"))
 shutil.copy("creator-studio.csv", WORK); shutil.copy("brief.txt", WORK)

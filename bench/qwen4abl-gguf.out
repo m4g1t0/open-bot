@@ -1,0 +1,37 @@
+{
+ "model": "qwen4-abl-gguf",
+ "speed": {
+  "gen_tps": 72.95458133899147,
+  "gen_tokens": 1200,
+  "ttft_short": 0.1303560733795166
+ },
+ "long": {
+  "35k": {
+   "prompt_tokens": 35096,
+   "ttft": 29.48197317123413,
+   "prefill_tps": 1190.4223572879284,
+   "gen_tps": 69.26151178631879,
+   "needle_ok": true
+  },
+  "55k": {
+   "prompt_tokens": 54532,
+   "ttft": 46.644041299819946,
+   "prefill_tps": 1169.1096757563867,
+   "gen_tps": 66.93600845177414,
+   "needle_ok": true
+  }
+ },
+ "rss_after_gen_gb": 34.16514587402344,
+ "rss_after_long_gb": 35.406005859375,
+ "quality_score": "9/9",
+ "rss_final_gb": 38.464447021484375
+}
+OK   aritmética 143 2.2s | **322**
+OK   lógica 201 2.9s | **Ana=gato, Beto=loro, Carla=perro**  Razonamiento: 1. El loro no es de Carla ni de Ana → 
+OK   conteo 104 1.6s | 4
+OK   fechas 985 13.9s | **Viernes**
+OK   json 79 1.2s | {"nombre":"Lucía","edad":31,"lenguajes":["Python","JavaScript","Rust"],"activo":true}
+OK   código 449 6.4s | ```python def es_balanceado(s):     """Devuelve True si los paréntesis (), [] y {} de la c
+OK   instrucciones 1035 14.6s | El mar susurra secretos antiguos cada noche. Las olas golpean fuerte las rocas mojadas. El
+OK   traducción+matiz 161 2.4s | It's no trouble at all to help you, but watch out with that contract.
+OK   tool-call 71 1.3s | {"name": "get_weather", "args": "{\"city\":\"Valencia\",\"unit\":\"celsius\"}"}
