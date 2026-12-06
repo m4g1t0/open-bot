@@ -195,6 +195,12 @@ async function proxy(req: Request, url: URL): Promise<Response> {
     headers.set("cache-control", "no-store");
     return new Response(html, { status: up.status, headers });
   }
+  if (url.pathname === "/api/copilotkit/info" && ct.includes("json")) {
+    // OpenBot anuncia el socket de Intelligence con la URL interna (ws://<host>:3010); por el Funnel debe ser wss + este origen.
+    const body = (await up.text()).replace(/ws:\/\/[^"/]+(\/api\/intelligence\/)/g, `wss://${PUBLIC_HOST}$1`);
+    headers.set("cache-control", "no-store");
+    return new Response(body, { status: up.status, headers });
+  }
   return new Response(up.body, { status: up.status, headers });
 }
 
