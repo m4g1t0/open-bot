@@ -41,11 +41,6 @@ if [ ! -f "$REPO/.env" ]; then
   env_set AGENT_STALL_TIMEOUT_MS 300000
   env_set AGENT_ENDPOINT_ALLOWED_HOSTS host.docker.internal:4700
   env_set KEY_ENCRYPTION_KEY "$(openssl rand -base64 32)"
-  if [ "$OS" != mac ]; then
-    # La Intelligence local de CopilotKit es solo para macOS: fuera se usa su servicio gestionado.
-    env_set INTELLIGENCE_API_URL https://api.intelligence.copilotkit.ai
-    env_set INTELLIGENCE_GATEWAY_WS_URL wss://realtime.intelligence.copilotkit.ai
-  fi
   ok "Creado repo/.env"
 else
   ok "repo/.env ya existe (no lo cambio)"
@@ -63,12 +58,8 @@ if [ -z "$(env_get CPK_INTELLIGENCE_API_KEY)" ]; then
   echo "  - Conectar CopilotKit (abre el navegador):"
   echo "      cd '$REPO'"
   echo "      npx --yes copilotkit@latest login"
-  if [ "$OS" = mac ]; then
-    echo "      npx --yes copilotkit@latest local setup --defer-model"
-    echo "      npx --yes copilotkit@latest local connect --approve-connection"
-  else
-    echo "      npx --yes copilotkit@latest project select"
-    echo "      bun scripts/setup-learning.ts"
-  fi
+  echo "      npx --yes copilotkit@latest local setup --defer-model"
+  echo "      npx --yes copilotkit@latest local connect --approve-connection"
+  [ "$OS" = mac ] || echo "    (si la instalación local fallara, mira 'Alternativa en la nube' en README.md)"
 fi
 echo "  - Arrancar: '$HERE/start-openbot.sh'"

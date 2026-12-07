@@ -67,9 +67,20 @@ imprime y arranca:
 
 Abre <http://localhost:3010>. Para parar: `./stop-openbot.sh`.
 
-> En macOS la memoria de las conversaciones (CopilotKit Intelligence) es local y su licencia dura 30 días
-> (`cd repo && npx copilotkit@latest local renew`). En Windows esa versión local no existe: se usa el
-> **servicio en la nube de CopilotKit**, así que las conversaciones se guardan allí.
+Las conversaciones se guardan en tu equipo (CopilotKit Intelligence, en Docker: en un Mac ocupa unos
+1,6 GB de RAM y 3,3 GB de disco). Su licencia dura 30 días y se renueva con
+`cd repo && npx copilotkit@latest local renew`.
+
+**Alternativa en la nube.** CopilotKit solo da soporte a la instalación local en macOS; en Linux la admite
+con Docker Engine pero no la ha verificado, y en WSL tampoco la hemos probado. Si falla, pon en `repo/.env`
+lo siguiente y las conversaciones se guardarán en su servicio:
+
+```bash
+INTELLIGENCE_API_URL=https://api.intelligence.copilotkit.ai
+INTELLIGENCE_GATEWAY_WS_URL=wss://realtime.intelligence.copilotkit.ai
+```
+
+Después, desde `repo/`: `npx --yes copilotkit@latest project select` y `bun scripts/setup-learning.ts`.
 
 ### Instalar con Claude Code
 
