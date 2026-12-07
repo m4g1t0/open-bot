@@ -1,0 +1,2 @@
+# Finales de línea LF siempre: con CRLF los scripts y el parche no funcionan en WSL.
+* text=auto eol=lf

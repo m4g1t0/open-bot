@@ -1,25 +1,27 @@
 // Pasarela de acceso público (Tailscale Funnel) para OpenBot.
 //   Funnel :443  ->  esta pasarela (127.0.0.1:8810)  ->  app :3010 y API :3001
-// Solo deja pasar a UN correo de Google verificado (el de aaron-ai). Todo lo demás: login o 401/403.
+// Solo deja pasar a UN correo de Google verificado (el configurado). Todo lo demás: login o 401/403.
 // La pasarela pone ella misma la cookie de instalación de OpenBot; nunca llega al navegador de fuera.
-// Cliente OAuth y correo permitido se leen de ~/.config/aaron-ai/interfaz.json (no se copian ni se muestran).
+// FUNNEL_PUBLIC_URL, cliente OAuth y correo permitido salen de config.env (o del JSON de GOOGLE_OAUTH_FILE).
 //   Uso:  bun funnel-gate.ts          (servidor)
 //         bun funnel-gate.ts --mint   (imprime una cookie de sesión válida, solo para pruebas locales)
 import { readFileSync, writeFileSync, existsSync, chmodSync } from "node:fs";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import "./config";
 
 const HERE = new URL(".", import.meta.url).pathname;
-const g = JSON.parse(readFileSync(`${process.env.HOME}/.config/aaron-ai/interfaz.json`, "utf8"));
-const CLIENT_ID: string = g.google_client_id;
-const CLIENT_SECRET: string = g.google_secreto;
-const ALLOWED = String(g.google_correo).trim().toLowerCase();
-if (!CLIENT_ID || !CLIENT_SECRET || !ALLOWED) throw new Error("Falta el cliente de Google en interfaz.json");
+const g = process.env.GOOGLE_OAUTH_FILE ? JSON.parse(readFileSync(process.env.GOOGLE_OAUTH_FILE, "utf8")) : {};
+const CLIENT_ID: string = process.env.GOOGLE_CLIENT_ID || g.google_client_id;
+const CLIENT_SECRET: string = process.env.GOOGLE_CLIENT_SECRET || g.google_secreto;
+const ALLOWED = String(process.env.GOOGLE_ALLOWED_EMAIL || g.google_correo || "").trim().toLowerCase();
+if (!CLIENT_ID || !CLIENT_SECRET || !ALLOWED) throw new Error("Faltan GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y GOOGLE_ALLOWED_EMAIL (o GOOGLE_OAUTH_FILE) en config.env");
 
 const envText = readFileSync(`${HERE}repo/.env`, "utf8");
 const INSTALL_TOKEN = envText.match(/^OPENBOT_INSTALL_TOKEN=(.*)$/m)?.[1]?.trim().replace(/^["']|["']$/g, "");
 if (!INSTALL_TOKEN) throw new Error("Falta OPENBOT_INSTALL_TOKEN en repo/.env");
 
-const PUBLIC = (process.env.GATE_PUBLIC_URL ?? "https://macstudio-de-aaron.tail830245.ts.net").replace(/\/$/, "");
+const PUBLIC = (process.env.GATE_PUBLIC_URL || process.env.FUNNEL_PUBLIC_URL || "").replace(/\/$/, "");
+if (!PUBLIC) throw new Error("Falta FUNNEL_PUBLIC_URL en config.env");
 const PUBLIC_HOST = new URL(PUBLIC).host;
 const PUBLIC_PORT = new URL(PUBLIC).port || "443";
 const PORT = Number(process.env.GATE_PORT ?? 8810);
@@ -34,7 +36,7 @@ const PURGE_COOKIE = "__Host-openbot_purge";
 const PURGE_VERSION = "1";
 const SESSION_SECONDS = 12 * 3600;
 
-// Clave de firma propia (no la de aaron-ai), persistente para que las sesiones sobrevivan a un reinicio.
+// Clave de firma propia, persistente para que las sesiones sobrevivan a un reinicio.
 const KEY_FILE = `${HERE}.funnel-gate.key`;
 if (!existsSync(KEY_FILE)) writeFileSync(KEY_FILE, randomBytes(32).toString("hex"), { mode: 0o600 });
 chmodSync(KEY_FILE, 0o600);

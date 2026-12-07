@@ -1,8 +1,9 @@
 // Asistente de mantenimiento de proyectos: SOLO LECTURA sobre tus repos locales.
 import { existsSync, readdirSync, realpathSync, readFileSync } from "node:fs";
-import { CONFIG, sh, type Tool } from "../lib/core";
+import { CONFIG, OWNER, sh, type Tool } from "../lib/core";
+import { ROOT as BOT_ROOT } from "../../config";
 
-const ROOT = realpathSync(CONFIG.proyectos.raiz);
+const ROOT = realpathSync(process.env.PROJECTS_DIR || `${BOT_ROOT}/..`);
 const SKIP = new Set(["node_modules", ".venv", "venv", "dist", "build", ".cache", "target", "__pycache__", "Library", ".Trash"]);
 
 function findRepos(dir: string, depth: number, out: string[] = []): string[] {
@@ -120,7 +121,7 @@ export const proyectosTools: Tool[] = [
   },
 ];
 
-export const proyectosSystem = `Eres el Asistente de mantenimiento de proyectos de Aaron. Solo lees: nunca cambias nada en sus repos.
+export const proyectosSystem = `Eres el Asistente de mantenimiento de proyectos de ${OWNER}. Solo lees: nunca cambias nada en sus repos.
 Qué haces: (1) "¿qué dejé a medias?" → listar_repos y resume solo lo que importa: repos con cambios sin commitear, commits sin subir, stashes o rama distinta de main/master, ordenados por lo reciente; ignora los limpios (cuéntalos en una línea).
 (2) "¿qué dependencias están viejas?" → dependencias_desactualizadas, de un repo cada vez (pide cuál si son muchos); separa saltos mayores (posible ruptura) de menores/parches.
 (3) "voy a retomar X" → detalle_repo + pendientes_repo + dependencias_desactualizadas y entrega un checklist corto y accionable: dónde lo dejaste (rama, último commit, cambios sin commitear), qué falta (tareas sin hacer), qué comprobar antes de seguir (tests/arranque si lo ves en el repo, dependencias).

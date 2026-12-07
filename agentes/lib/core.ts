@@ -1,16 +1,20 @@
 // Núcleo común: configuración, ejecución de comandos, confirmaciones y bucle de herramientas con salida AG-UI.
-import { readFileSync, existsSync, writeFileSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHmac, randomBytes } from "node:crypto";
+import { ROOT, readEnvFile } from "../../config";
 
 export const HERE = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 export const CONFIG = JSON.parse(readFileSync(`${HERE}/config.json`, "utf8"));
+export const OWNER = process.env.OWNER_NAME || "la persona usuaria";
+export const MODEL = process.env.AGENT_MODEL || readEnvFile(`${ROOT}/repo/.env`).BOT_MODEL || "";
+mkdirSync(`${HERE}/data`, { recursive: true }); // no va en git: en un clon nuevo no existe
 
 // Clave propia del servidor (para los códigos de confirmación). No sale de esta máquina.
 const SECRET_FILE = `${HERE}/data/.secreto`;
 if (!existsSync(SECRET_FILE)) writeFileSync(SECRET_FILE, randomBytes(32).toString("hex"), { mode: 0o600 });
 const SECRET = readFileSync(SECRET_FILE, "utf8").trim();
 
-export const PATH_EXTRA = `/Applications/Docker.app/Contents/Resources/bin:${process.env.HOME}/.lmstudio/bin:${process.env.HOME}/.bun/bin:/opt/homebrew/bin:/usr/local/bin`;
+export const PATH_EXTRA = `/usr/lib/wsl/lib:/Applications/Docker.app/Contents/Resources/bin:${process.env.HOME}/.lmstudio/bin:${process.env.HOME}/.bun/bin:/opt/homebrew/bin:/usr/local/bin`;
 export const ENV = { ...process.env, PATH: `${PATH_EXTRA}:${process.env.PATH ?? ""}` } as Record<string, string>;
 
 export type Ctx = { threadId: string; lastUser: string };

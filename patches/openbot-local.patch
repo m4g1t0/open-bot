@@ -1,8 +1,8 @@
 diff --git a/app/vite.config.ts b/app/vite.config.ts
-index e09e426d1..c9b7fff33 100644
+index d54c68b43..8ad8fb660 100644
 --- a/app/vite.config.ts
 +++ b/app/vite.config.ts
-@@ -154,9 +154,10 @@ const serving = {
+@@ -154,9 +154,15 @@ const serving = {
    // to, which is ::1 under Node and 127.0.0.1 under bun, and the other address is then refused.
    // Whoever is told the URL has no way to know which they were given.
    // Empty APP_PORT=/SERVER_PORT= is unset (compose / leftover .env), not NaN — same trap as Bot PORT.
@@ -10,7 +10,12 @@ index e09e426d1..c9b7fff33 100644
 +  host: "127.0.0.1", // local patch: loopback only; tailscale serve publishes it on the tailnet
    port: appPort.port,
    strictPort: true,
-+  allowedHosts: ["macstudio-de-aaron"], // local patch: tailnet MagicDNS short name
++  // local patch: tailnet MagicDNS short name(s), OPENBOT_ALLOWED_HOSTS in the root .env
++  allowedHosts: (
++    loadEnv("", path.resolve(__dirname, ".."), "").OPENBOT_ALLOWED_HOSTS ?? ""
++  )
++    .split(",")
++    .filter(Boolean),
    proxy: {
      "/api": {
        target: `http://localhost:${apiPort.port}`,
@@ -28,3 +33,30 @@ index b83705eb5..9e57b384a 100755
  fi
  # An agent somebody registers on their own loopback is dialled on this machine, not in the container.
  export OPENBOT_THIS_MACHINE_CONTAINER_HOST="${OPENBOT_THIS_MACHINE_CONTAINER_HOST:-host.docker.internal}"
+diff --git a/scripts/stop.sh b/scripts/stop.sh
+index 8fd6dbee3..558ce1551 100755
+--- a/scripts/stop.sh
++++ b/scripts/stop.sh
+@@ -165,8 +165,9 @@ fi
+ 
+ info "3/3  Docker"
+ if docker compose ps --quiet 2>/dev/null | grep -q .; then
+-  docker compose down >/dev/null 2>&1
+-  green "  compose services: stopped"
++  # Local change: stop, don't remove, so what a Bot installed in its computer (git, gh...) survives.
++  docker compose stop >/dev/null 2>&1
++  green "  compose services: stopped (kept)"
+ else
+   info "  compose services: not running"
+ fi
+@@ -178,8 +179,8 @@ elif [ "$KEEP_COMPUTERS" = "true" ]; then
+   info "  Bot computers: left running ($(printf '%s\n' "$COMPUTERS" | wc -l | tr -d ' ')), as asked"
+ else
+   # shellcheck disable=SC2086
+-  docker rm -f $COMPUTERS >/dev/null 2>&1 || true
+-  green "  Bot computers: removed ($(printf '%s\n' "$COMPUTERS" | wc -l | tr -d ' '))"
++  docker stop $COMPUTERS >/dev/null 2>&1 || true
++  green "  Bot computers: stopped (kept) ($(printf '%s\n' "$COMPUTERS" | wc -l | tr -d ' '))"
+ fi
+ 
+ cat <<EOF

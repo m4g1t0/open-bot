@@ -1,9 +1,9 @@
 // Curador nocturno: recoge candidatos de fuentes públicas, descarta lo ya visto y deja unas pocas tarjetas.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { lookup } from "node:dns/promises";
-import { CONFIG, HERE, type Tool } from "../lib/core";
+import { CONFIG, HERE, OWNER, type Tool } from "../lib/core";
 
-const C = CONFIG.curador;
+const C = { ...CONFIG.curador, intereses: process.env.CURATOR_INTERESTS || CONFIG.curador.intereses };
 const DATA = `${HERE}/data`;
 const SEEN = `${DATA}/vistos.json`;
 const UA = "curador-personal/1.0";
@@ -37,7 +37,7 @@ async function assertPublic(raw: string) {
 export const curadorTools: Tool[] = [
   {
     name: "intereses",
-    description: "Qué le interesa a Aaron (para decidir qué merece la pena) y la fecha de hoy.",
+    description: `Qué le interesa a ${OWNER} (para decidir qué merece la pena) y la fecha de hoy.`,
     parameters: { type: "object", properties: {}, additionalProperties: false },
     async run() { return { hoy: today(), intereses: C.intereses }; },
   },
@@ -188,7 +188,7 @@ export function registrarFinal(text: string) {
   writeFileSync(`${DATA}/resumenes/${today()}.md`, `# Curador · ${today()}\n\n${text}\n`);
 }
 
-export const curadorSystem = `Eres el Curador de Aaron. Tu trabajo: de mucho ruido, quedarte con 3 o 4 cosas que de verdad merezca la pena PROBAR.
+export const curadorSystem = `Eres el Curador de ${OWNER}. Tu trabajo: de mucho ruido, quedarte con 3 o 4 cosas que de verdad merezca la pena PROBAR.
 Intereses: ${C.intereses}.
 Método: 1) llama a intereses. 2) recoge candidatos con github_releases (sin repo = toda la lista de seguimiento), github_trending (varios lenguajes: ${C.lenguajes_trending.map((l: string) => l || "todos").join(", ")}),
 hacker_news y leer_feed_rss. 3) Ignora lo marcado visto_antes, el hype sin sustancia, lo genérico y lo que no encaja con los intereses. 4) Para dudosos, leer_pagina.

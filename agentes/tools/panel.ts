@@ -1,8 +1,13 @@
 // Panel de control de la máquina. Lectura libre; todo lo que cambia algo pide el código de confirmación.
 import { readdirSync, lstatSync, accessSync, constants } from "node:fs";
-import { CONFIG, ENV, HERE, sh, needsConfirm, type Tool } from "../lib/core";
+import { CONFIG, ENV, HERE, OWNER, sh, needsConfirm, type Tool } from "../lib/core";
+import { ROOT, lmsBin } from "../../config";
+import { existsSync } from "node:fs";
 
 const P = CONFIG.panel;
+const MAC = process.platform === "darwin";
+const LM = process.env.LM_STUDIO_URL || "http://127.0.0.1:1234/v1";
+const TS = [process.env.TAILSCALE_BIN, "/Applications/Tailscale.app/Contents/MacOS/Tailscale", Bun.which("tailscale"), "/mnt/c/Program Files/Tailscale/tailscale.exe"].find((p) => p && existsSync(p));
 const none = { type: "object", properties: {}, additionalProperties: false };
 const gb = (b: number) => +(b / 1024 ** 3).toFixed(1);
 
@@ -28,7 +33,7 @@ function acciones(): Record<string, string> {
       out[f.replace(/\.[^.]+$/, "")] = p;
     } catch {}
   }
-  for (const [k, v] of Object.entries<any>(P.scripts)) out[k] = v.path;
+  for (const [k, v] of Object.entries<any>(P.scripts)) out[k] = `${ROOT}/${v.path}`;
   return out;
 }
 
@@ -38,6 +43,30 @@ export const panelTools: Tool[] = [
     description: "Memoria, carga, disco y los procesos que más memoria y CPU consumen ahora mismo.",
     parameters: none,
     async run() {
+      const rows = (t: string) =>
+        t.split("\n").slice(0, 8).map((l) => {
+          const m = l.trim().match(/^(\d+)\s+([\d.]+)\s+(\d+)\s+(.*)$/);
+          return m ? { pid: +m[1], cpu: +m[2], ram_gb: +(+m[3] / 1024 ** 2).toFixed(2), proceso: m[4].split("/").slice(-1)[0] } : l;
+        });
+      if (!MAC) {
+        const [mem, top, topMem, df, up] = await Promise.all([
+          sh(["cat", "/proc/meminfo"]),
+          sh(["ps", "-eo", "pid=,pcpu=,rss=,comm=", "--sort=-pcpu"], { max: 40_000 }),
+          sh(["ps", "-eo", "pid=,pcpu=,rss=,comm=", "--sort=-rss"], { max: 40_000 }),
+          sh(["df", "-h", "/"]),
+          sh(["uptime"]),
+        ]);
+        const kb = (k: string) => Number(mem.out.match(new RegExp(`${k}:\\s+(\\d+)`))?.[1] ?? 0);
+        return {
+          nota: "Datos de Linux (en Windows, solo lo que ve WSL, no todo el equipo).",
+          ram_total_gb: +(kb("MemTotal") / 1024 ** 2).toFixed(1),
+          ram_disponible_gb: +(kb("MemAvailable") / 1024 ** 2).toFixed(1),
+          carga: up.out.replace(/^.*load averages?:/, "").trim(),
+          disco: df.out.split("\n")[1],
+          top_cpu: rows(top.out),
+          top_memoria: rows(topMem.out),
+        };
+      }
       const [mem, vm, top, topMem, df, up, pressure] = await Promise.all([
         sh(["sysctl", "-n", "hw.memsize"]),
         sh(["vm_stat"]),
@@ -49,11 +78,6 @@ export const panelTools: Tool[] = [
       ]);
       const page = Number(vm.out.match(/page size of (\d+)/)?.[1] ?? 16384);
       const pages = (k: string) => Number(vm.out.match(new RegExp(`${k}:\\s+(\\d+)`))?.[1] ?? 0) * page;
-      const rows = (t: string) =>
-        t.split("\n").slice(0, 8).map((l) => {
-          const m = l.trim().match(/^(\d+)\s+([\d.]+)\s+(\d+)\s+(.*)$/);
-          return m ? { pid: +m[1], cpu: +m[2], ram_gb: +(+m[3] / 1024 ** 2).toFixed(2), proceso: m[4].split("/").slice(-1)[0] } : l;
-        });
       return {
         ram_total_gb: gb(Number(mem.out)),
         ram_libre_gb: gb(pages("Pages free") + pages("Pages inactive")),
@@ -70,14 +94,18 @@ export const panelTools: Tool[] = [
   },
   {
     name: "estado_gpu",
-    description: "Uso de la GPU del Mac (Apple Silicon): utilización y memoria en uso.",
+    description: "Uso de la GPU (Apple Silicon o NVIDIA): utilización y memoria en uso, y modelos cargados.",
     parameters: none,
     async run() {
+      const lms = await sh([lmsBin(), "ps"]).catch(() => ({ out: "no encuentro lms" }));
+      if (!MAC) {
+        const r = await sh(["nvidia-smi", "--query-gpu=name,utilization.gpu,memory.used,memory.total", "--format=csv"]).catch(() => null);
+        return { gpu: r?.code === 0 ? r.out : "no disponible (sin nvidia-smi)", modelos_cargados_en_lm_studio: lms.out };
+      }
       const r = await sh(["ioreg", "-r", "-d", "1", "-c", "IOAccelerator"]);
       const num = (k: string) => Number(r.out.match(new RegExp(`"${k}"=(\\d+)`))?.[1]);
       const util = num("Device Utilization %");
       const mem = num("In use system memory");
-      const lms = await sh(["lms", "ps"]);
       return {
         gpu_utilizacion_pct: Number.isFinite(util) ? util : "no disponible",
         gpu_memoria_en_uso_gb: Number.isFinite(mem) ? gb(mem) : "no disponible",
@@ -120,12 +148,12 @@ export const panelTools: Tool[] = [
           return { nombre, ok: false, error: String(e.message ?? e).slice(0, 80) };
         }
       };
-      const ts = await sh(["/Applications/Tailscale.app/Contents/MacOS/Tailscale", "funnel", "status"]);
+      const ts = TS ? await sh([TS, "funnel", "status"]) : { out: "sin Tailscale" };
       return {
         servicios: await Promise.all([
-          check("lm-studio", "http://127.0.0.1:1234/v1/models"),
+          check("lm-studio", `${LM}/models`),
           check("router-modelos", "http://127.0.0.1:1235/v1/models"),
-          check("funnel-gate", "http://127.0.0.1:8810/healthz"),
+          ...(process.env.FUNNEL_PUBLIC_URL ? [check("funnel-gate", "http://127.0.0.1:8810/healthz")] : []),
           check("openbot-app", "http://127.0.0.1:3010/"),
           check("openbot-api", "http://127.0.0.1:3001/api/copilotkit/info"),
           check("agentes", `http://127.0.0.1:${CONFIG.puerto}/health`),
@@ -171,8 +199,9 @@ export const panelTools: Tool[] = [
       const need = needsConfirm(ctx, "reiniciar_servicio", { nombre }, `parar y volver a arrancar el servicio ${nombre}`);
       if (need) return need;
       await sh(["pkill", "-f", s.match]);
+      const cwd = s.cwd ?? ROOT;
       await Bun.sleep(1000);
-      Bun.spawn(["/bin/sh", "-c", `exec nohup ${s.cmd.map((c: string) => `'${c}'`).join(" ")} >>'${s.cwd}/${s.log}' 2>&1 </dev/null`], { cwd: s.cwd, env: ENV, stdio: ["ignore", "ignore", "ignore"] }).unref();
+      Bun.spawn(["/bin/sh", "-c", `exec nohup ${s.cmd.map((c: string) => `'${c}'`).join(" ")} >>'${cwd}/${s.log}' 2>&1 </dev/null`], { cwd, env: ENV, stdio: ["ignore", "ignore", "ignore"] }).unref();
       await Bun.sleep(2500);
       const alive = (await sh(["pgrep", "-f", s.match])).out;
       return alive ? `Servicio ${nombre} en marcha (pid ${alive.split("\n")[0]}).` : `${nombre} no arrancó; revisa ${s.log}.`;
@@ -185,7 +214,7 @@ export const panelTools: Tool[] = [
     async run(_a, ctx) {
       const need = needsConfirm(ctx, "descargar_modelos", {}, "descargar todos los modelos de LM Studio de la memoria");
       if (need) return need;
-      const r = await sh(["lms", "unload", "--all"], { timeoutMs: 60_000 });
+      const r = await sh([lmsBin(), "unload", "--all"], { timeoutMs: 60_000 });
       return r.out || r.err || "Hecho.";
     },
   },
@@ -226,7 +255,7 @@ export const panelTools: Tool[] = [
   },
 ];
 
-export const panelSystem = `Eres el Panel de control del Mac Studio de Aaron. Respondes en español, breve y concreto, con cifras.
+export const panelSystem = `Eres el Panel de control del equipo de ${OWNER}. Respondes en español, breve y concreto, con cifras.
 Tienes herramientas reales sobre esta máquina: úsalas en vez de suponer. Para "¿qué se come la RAM/GPU?" usa resumen_sistema y estado_gpu;
 para Docker, docker_contenedores y docker_logs; para ver si todo vive, estado_servicios.
 Las acciones que cambian algo (reiniciar, cerrar un proceso, lanzar un script, descargar modelos) están protegidas:

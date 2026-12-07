@@ -7,8 +7,10 @@ dl/
 # Secretos y datos personales: nunca al repositorio
 .env
 ACCESO-IPHONE.url.txt
-bench/creator-studio.csv
-bench/brief.pdf
+config.env
+# Pruebas de modelos (solo en mi equipo)
+bench/
+__pycache__/
 # Datos financieros personales: nunca al repositorio
 presupuesto/
 backups/
@@ -18,3 +20,6 @@ mlx-test/
 
 # Agentes locales: token, secreto y datos del curador
 agentes/data/*
+agentes/*.log
+agentes/extractos/datos/
+agentes/extractos/salida/

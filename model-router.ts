@@ -1,33 +1,28 @@
 // Enrutador OpenAI-compatible local para OpenBot (que solo admite un OPENAI_BASE_URL).
-//   - Modelos Flash de la lista -> Qwen Token Plan (nube)
+//   - Modelos Flash de la lista -> Qwen Token Plan (nube, opcional)
 //   - Cualquier otro            -> LM Studio (local)
-// Solo escucha en 127.0.0.1. La clave se lee del .env de OpenBot y nunca se muestra.
-import { readFileSync } from "node:fs";
+// Solo escucha en este equipo (ver bindHosts en config.ts). La clave se lee del .env de OpenBot y nunca se muestra.
+import { ROOT, readEnvFile, lmsBin, bindHosts } from "./config";
 
-const ENV = new URL("./repo/.env", import.meta.url).pathname;
-const env: Record<string, string> = {};
-for (const line of readFileSync(ENV, "utf8").split("\n")) {
-  const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
-  if (m) env[m[1]] = m[2].replace(/^["']|["']$/g, "");
-}
+const env: Record<string, string | undefined> = { ...readEnvFile(`${ROOT}/repo/.env`), ...process.env };
 
+// La nube es opcional: sin clave, todo va a LM Studio.
 const CLOUD_BASE = env.QWEN_TOKEN_PLAN_BASE_URL;
 const CLOUD_KEY = env.QWEN_TOKEN_PLAN_API_KEY;
-const LOCAL_BASE = "http://127.0.0.1:1234/v1";
-const PORT = Number(process.env.MODEL_ROUTER_PORT ?? 1235);
-// Solo los modelos baratos que el usuario ya tenía permitidos en el Token Plan.
-const CLOUD_MODELS = ["qwen3.8-flash", "qwen3.6-flash", "deepseek-v4.1-flash", "deepseek-v4-flash"];
+const LOCAL_BASE = (env.LM_STUDIO_URL || "http://127.0.0.1:1234/v1").replace(/\/$/, "");
+const PORT = Number(env.MODEL_ROUTER_PORT ?? 1235);
+// Solo modelos baratos (Flash) del Token Plan.
+const CLOUD_MODELS = CLOUD_BASE && CLOUD_KEY ? ["qwen3.8-flash", "qwen3.6-flash", "deepseek-v4.1-flash", "deepseek-v4-flash"] : [];
+const list = (v: string | undefined) => (v ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 
 // LM Studio solo lista en /v1/models los modelos *cargados*; con carga JIT hay que ofrecer también los descargados.
-const LMS = `${process.env.HOME}/.lmstudio/bin/lms`;
-// Alias del .env (identificadores usados al cargar a mano) -> clave del modelo en LM Studio.
-const ALIASES: Record<string, string> = {
-  "qwen4-abl-gguf": "qwen4-35b-a3b-abliterated",
-};
+const LMS = lmsBin();
+// MODEL_ALIASES="alias:modelo,...": identificadores del .env -> clave del modelo en LM Studio.
+const ALIASES: Record<string, string> = Object.fromEntries(list(env.MODEL_ALIASES).map((p) => p.split(":")));
 // Modelos que no quiero ver en la lista.
-const HIDDEN = new Set(["qwen4-35b-a3b-abliterated-mlx-34gb"]);
+const HIDDEN = new Set(list(env.HIDDEN_MODELS));
 // Contexto con el que se cargan (los prompts de OpenBot rondan los 65k tokens; el JIT por defecto usa 8192).
-const CONTEXT = Number(process.env.MODEL_CONTEXT ?? 131072);
+const CONTEXT = Number(env.MODEL_CONTEXT ?? 131072);
 let loading: Promise<void> = Promise.resolve();
 async function run(args: string[]): Promise<string> {
   return new Response(Bun.spawn([LMS, ...args], { stdout: "pipe", stderr: "pipe" }).stdout).text();
@@ -59,13 +54,11 @@ async function downloadedModels(): Promise<string[]> {
   return downloaded.ids;
 }
 
-if (!CLOUD_BASE || !CLOUD_KEY) throw new Error("Faltan QWEN_TOKEN_PLAN_* en repo/.env");
-
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
-Bun.serve({
-  hostname: "127.0.0.1",
+for (const hostname of bindHosts()) Bun.serve({
+  hostname,
   port: PORT,
   idleTimeout: 255,
   async fetch(req) {
