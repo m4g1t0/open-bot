@@ -56,6 +56,15 @@ else
   ok "Pasarela en marcha en :8810 (el Funnel solo funciona si lo activas con tailscale funnel)"
 fi
 
+echo "== 4c/6 Agentes locales (panel, curador, proyectos)"
+if pgrep -f "agentes/server.ts|bun server.ts" >/dev/null; then
+  ok "Agentes ya en marcha"
+else
+  ( cd "$HERE/agentes" && PATH="$HOME/.bun/bin:$PATH" nohup bun server.ts >>"$HERE/agentes/agentes.log" 2>&1 </dev/null & )
+  wait_for "agentes (:4700)" 15 curl -s -m3 http://127.0.0.1:4700/health
+  ok "Agentes en marcha en :4700"
+fi
+
 echo "== 5/6 OpenBot (servidor, bots y app)"
 ( cd "$REPO" && bash scripts/start.sh ) >"$HERE/openbot-start.log" 2>&1 </dev/null \
   || { tail -15 "$HERE/openbot-start.log"; die "scripts/start.sh falló (log completo: $HERE/openbot-start.log)"; }

@@ -1,0 +1,35 @@
+{
+  "puerto": 4700,
+  "router": "http://127.0.0.1:1235/v1",
+  "modelos": {
+    "panel": "qwen4-abl-gguf",
+    "curador": "qwen4-abl-gguf",
+    "proyectos": "qwen4-abl-gguf"
+  },
+  "panel": {
+    "contenedores_extra": [],
+    "servicios": {
+      "router": { "cwd": "/Users/aaron/IA/open-bot", "match": "model-router.ts", "cmd": ["bun", "model-router.ts"], "log": "router.log" },
+      "funnel-gate": { "cwd": "/Users/aaron/IA/open-bot", "match": "funnel-gate.ts", "cmd": ["bun", "funnel-gate.ts"], "log": "funnel-gate.log" }
+    },
+    "scripts": {
+      "arrancar-openbot": { "path": "/Users/aaron/IA/open-bot/start-openbot.sh", "descripcion": "Arranca todo OpenBot (idempotente)" }
+    }
+  },
+  "curador": {
+    "intereses": "modelos locales (Qwen, llama.cpp, MLX, LM Studio), agentes de IA (OpenBot, CopilotKit, AG-UI, MCP, Claude Code, Codex), Apple Silicon, Bun/TypeScript/Python, herramientas de terminal y automatización personal",
+    "lenguajes_trending": ["", "python", "typescript"],
+    "repos": [
+      "ggml-org/llama.cpp", "ml-explore/mlx", "ml-explore/mlx-lm", "lmstudio-ai/lms",
+      "CopilotKit/CopilotKit", "CopilotKit/OpenBot", "QwenLM/Qwen3", "oven-sh/bun",
+      "anthropics/claude-code", "openai/codex", "tailscale/tailscale", "docker/compose"
+    ],
+    "hn_consultas": ["local llm", "llama.cpp", "MLX", "AI agents", "MCP server", "Qwen"],
+    "rss": [],
+    "dias_releases": 3
+  },
+  "proyectos": {
+    "raiz": "/Users/aaron/IA",
+    "profundidad": 3
+  }
+}

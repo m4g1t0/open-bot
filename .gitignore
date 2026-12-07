@@ -15,3 +15,6 @@ backups/
 .funnel-gate.key
 funnel-gate.log
 mlx-test/
+
+# Agentes locales: token, secreto y datos del curador
+agentes/data/*

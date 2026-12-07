@@ -107,7 +107,11 @@ Bun.serve({
       body,
       signal: req.signal, // si el cliente se va (Stop/recarga), cancela también aguas arriba
     }).catch((e) => json({ error: { message: `upstream: ${e.message}` } }, 502));
-    return upstream;
+    // fetch ya descomprime el cuerpo: no reenviar content-encoding/length (rompía a los clientes con "ZlibError").
+    const out = new Headers(upstream.headers);
+    out.delete("content-encoding");
+    out.delete("content-length");
+    return new Response(upstream.body, { status: upstream.status, headers: out });
   },
 });
 console.log(`model-router en http://127.0.0.1:${PORT}/v1`);
